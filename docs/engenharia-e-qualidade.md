@@ -60,7 +60,7 @@ As tarefas foram organizadas no quadro do grupo (Titan Tasks), em épicos, hist�
 
 <figure><img src=".gitbook/assets/cronograma-linha-do-tempo.png" alt="Linha do tempo do projeto, de setembro a 03/12/2026"><figcaption><p>Linha do tempo: entregáveis da disciplina e datas dos commits</p></figcaption></figure>
 
-<figure><img src=".gitbook/assets/cronograma-quadro.png" alt="Quadro de tarefas do projeto em 03/12/2026, com progresso por épico"><figcaption><p>Quadro de tarefas em 03/12/2026: 56 de 76 itens concluídos</p></figcaption></figure>
+<figure><img src=".gitbook/assets/cronograma-quadro.png" alt="Quadro de tarefas do projeto em 03/12/2026, com progresso por épico"><figcaption><p>Quadro de tarefas em 03/12/2026: 63 de 76 itens concluídos</p></figcaption></figure>
 
 | Etapa | Atividades principais | Resultado | Situação |
 | --- | --- | --- | --- |
@@ -69,10 +69,10 @@ As tarefas foram organizadas no quadro do grupo (Titan Tasks), em épicos, hist�
 | **Landing e triagem** | Triagem com regras do MS/ANVISA, cadastro com consentimento LGPD, opt-out, WCAG 2.2. | Landing publicada (21 de 22 itens). | Concluído; falta validar as regras com um hemocentro |
 | **Dados dos hemocentros** | Cadastro, estoque por tipo, CSV, histórico. | 4 de 4 itens. | Concluído |
 | **Runner de campanhas** | Intervalos, compatibilidade, raio, sugestão explicada, limite de convites. | 6 de 6 itens. | Concluído |
-| **Sistema do hemocentro** | Login IAM, painel, aprovação de campanhas, localização pelo CEP, carga das capitais. | 7 de 11 itens. | Parcial: agenda de doações e sugestões com IA ficaram para depois |
+| **Sistema do hemocentro** | Login IAM, painel, aprovação de campanhas, localização pelo CEP, carga das capitais. | 8 de 11 itens. | Parcial: agenda de doações e sugestões com IA ficaram para depois |
 | **WhatsApp e IA** | QR code, envio individual e em lote, wa.me, assistente com IA local, boas-vindas. | 8 de 12 itens. | Parcial: API oficial (Cloud API) e respostas estruturadas do doador ficaram para depois |
 | **Pesquisa e usabilidade** | Heurísticas de Nielsen, WCAG 2.2; personas, entrevistas e testes com pessoas. | 4 de 7 itens. | Parcial: personas, entrevistas e testes com usuários ainda a fazer |
-| **IA no desenvolvimento** | `AI_USAGE.md` por repositório, decisões influenciadas por IA, relatório final. | 1 de 5 itens. | Em andamento |
+| **IA no desenvolvimento** | `AI_USAGE.md` por repositório, decisões influenciadas por IA, relatório final. | 5 de 5 itens. | Concluído ([Relatório de Uso de IA](relatorio-de-uso-de-ia.md)) |
 | **Métricas de impacto** | Funil da landing; funil dos convites e tempo de recomposição do estoque. | 1 de 3 itens. | Parcial |
 | **Publicação e banca** | S3/CloudFront, OCI, Supabase, documentação final e demonstração. | Versão acessível e apresentação. | Concluído (apresentação em 03/12/2026) |
 
