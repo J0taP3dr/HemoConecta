@@ -60,7 +60,7 @@ As tarefas foram organizadas no quadro do grupo (Titan Tasks), em épicos, hist�
 
 <figure><img src=".gitbook/assets/cronograma-linha-do-tempo.png" alt="Linha do tempo do projeto, de setembro a 03/12/2026"><figcaption><p>Linha do tempo: entregáveis da disciplina e datas dos commits</p></figcaption></figure>
 
-<figure><img src=".gitbook/assets/cronograma-quadro.png" alt="Quadro de tarefas do projeto em 03/12/2026, com progresso por épico"><figcaption><p>Quadro de tarefas em 03/12/2026: 63 de 76 itens concluídos</p></figcaption></figure>
+<figure><img src=".gitbook/assets/cronograma-quadro.png" alt="Quadro de tarefas do projeto em 03/12/2026, com progresso por épico e os itens a fazer"><figcaption><p>Quadro de tarefas em 03/12/2026: progresso por épico e os 13 itens a fazer (63 de 76 concluídos)</p></figcaption></figure>
 
 | Etapa | Atividades principais | Resultado | Situação |
 | --- | --- | --- | --- |
@@ -78,13 +78,15 @@ As tarefas foram organizadas no quadro do grupo (Titan Tasks), em épicos, hist�
 
 ## 12. Próximos passos
 
-* Exibir o estoque na landing (termômetro público).
-* Tela para registrar doações e alimentar o histórico do doador.
-* Exclusão de dados a pedido do titular (LGPD) pelo próprio sistema.
-* Migrar o WhatsApp para a API oficial (WhatsApp Business Platform) antes de uso real em hemocentro.
-* Validar as regras da triagem com a equipe médica de um hemocentro parceiro.
-* Personas, entrevistas e testes de usabilidade com doadores e com a equipe de um hemocentro.
-* Agenda de doações vinda dos convites e funil completo (convite → agendamento → comparecimento).
+O MVP está publicado e cobre o fluxo completo, do cadastro do doador ao convite pelo WhatsApp. Para levar o HemoConecta a um hemocentro de verdade, os próximos passos, em ordem de prioridade, são:
+
+1. **Validar as regras da triagem com a equipe médica de um hemocentro parceiro.** As regras seguem a Portaria de Consolidação MS nº 5/2017 e as orientações da ANVISA, mas precisam do aval de quem faz a triagem clínica.
+2. **Testar a usabilidade com doadores e com a equipe do hemocentro:** personas, entrevistas e testes com tarefas e questionário SUS. Até aqui a avaliação foi por especialista (heurísticas de Nielsen e WCAG 2.2).
+3. **Migrar para a API oficial do WhatsApp (WhatsApp Business Platform),** com número verificado e modelos de mensagem aprovados pela Meta.
+4. **Agenda de doações:** o doador responde ao convite (aceitar, adiar, não posso agora) e o hemocentro confirma o comparecimento.
+5. **Métricas de impacto:** o funil convite → agendamento → comparecimento e o tempo que um tipo sanguíneo leva para sair do nível crítico depois da campanha.
+
+Também ficam para versões seguintes: o termômetro público de estoques na landing, a tela para registrar doações e a exclusão de dados a pedido do titular (LGPD) pelo próprio sistema.
 
 ## 13. Ferramentas de IA no processo de desenvolvimento
 
