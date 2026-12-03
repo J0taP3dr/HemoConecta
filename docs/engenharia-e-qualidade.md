@@ -56,20 +56,25 @@ Na implementação, a cor principal das duas aplicações passou a ser o **azul 
 
 ## 11. Planejamento e execução
 
-| Etapa | Atividades principais | Entregável / resultado | Situação |
-| --- | --- | --- | --- |
-| **RT01 — Escopo e problema** | Formação do grupo, definição do problema, pesquisa inicial, proposta de solução e Lean Canvas. | Escopo inicial e Lean Canvas. | Concluído |
-| **RT02 — Requisitos e protótipo** | Requisitos, arquitetura, protótipo Figma, GitHub e padrões de código. | Documentação técnica da RT02. | Concluído |
-| **Landing e triagem** | Pré-triagem com regras do MS/ANVISA, cadastro com consentimento LGPD, opt-out, acessibilidade WCAG 2.2. | Landing publicada. | Concluído |
-| **Backend e banco** | API em Go, PostgreSQL no Supabase (no lugar do SQLite previsto), hemocentros, estoque, CSV, histórico. | API publicada na OCI. | Concluído |
-| **Sistema do hemocentro** | Login IAM, painel de estoques, hemocentros, estoque, histórico, doadores. | Sistema publicado. | Concluído |
-| **Campanhas** | Runner determinístico, revisão e aprovação, convites. | Campanhas sugeridas e convites. | Concluído |
-| **Integração de mensageria** | WhatsApp por QR code (whatsmeow), envio individual e em lote, boas-vindas, localização pelo CEP. | Fluxo de comunicação funcional. | Concluído |
-| **Integração de IA** | Assistente do WhatsApp com LLM local e regras de segurança. | Recurso de IA integrado. | Concluído |
-| **Testes e usabilidade** | Testes unitários, integração e E2E; auditoria pelas 10 heurísticas de Nielsen; modo apresentação. | Evidências e telas. | Concluído |
-| **Publicação e banca** | Deploy (S3/CloudFront + OCI + Supabase), documentação final, demonstração. | Versão final acessível e apresentação. | Concluído (apresentação em 03/12/2026) |
+As tarefas foram organizadas no quadro do grupo (Titan Tasks), em épicos, histórias, tarefas e bugs, e os commits referenciam a tarefa correspondente ("Titan #NNN").
 
-As tarefas foram organizadas no quadro de tarefas do grupo (Titan Tasks), e os commits referenciam a tarefa correspondente.
+<figure><img src=".gitbook/assets/cronograma-linha-do-tempo.png" alt="Linha do tempo do projeto, de setembro a 03/12/2026"><figcaption><p>Linha do tempo: entregáveis da disciplina e datas dos commits</p></figcaption></figure>
+
+<figure><img src=".gitbook/assets/cronograma-quadro.png" alt="Quadro de tarefas do projeto em 03/12/2026, com progresso por épico"><figcaption><p>Quadro de tarefas em 03/12/2026: 56 de 76 itens concluídos</p></figcaption></figure>
+
+| Etapa | Atividades principais | Resultado | Situação |
+| --- | --- | --- | --- |
+| **RT01 — Escopo e problema** | Problema, pesquisa inicial, proposta de solução e Lean Canvas. | Escopo inicial e Lean Canvas. | Concluído |
+| **RT02 — Requisitos e protótipo** | Requisitos, arquitetura, protótipo Figma, GitHub e padrões de código. | Documentação técnica da RT02. | Concluído |
+| **Landing e triagem** | Triagem com regras do MS/ANVISA, cadastro com consentimento LGPD, opt-out, WCAG 2.2. | Landing publicada (21 de 22 itens). | Concluído; falta validar as regras com um hemocentro |
+| **Dados dos hemocentros** | Cadastro, estoque por tipo, CSV, histórico. | 4 de 4 itens. | Concluído |
+| **Runner de campanhas** | Intervalos, compatibilidade, raio, sugestão explicada, limite de convites. | 6 de 6 itens. | Concluído |
+| **Sistema do hemocentro** | Login IAM, painel, aprovação de campanhas, localização pelo CEP, carga das capitais. | 7 de 11 itens. | Parcial: agenda de doações e sugestões com IA ficaram para depois |
+| **WhatsApp e IA** | QR code, envio individual e em lote, wa.me, assistente com IA local, boas-vindas. | 8 de 12 itens. | Parcial: API oficial (Cloud API) e respostas estruturadas do doador ficaram para depois |
+| **Pesquisa e usabilidade** | Heurísticas de Nielsen, WCAG 2.2; personas, entrevistas e testes com pessoas. | 4 de 7 itens. | Parcial: personas, entrevistas e testes com usuários ainda a fazer |
+| **IA no desenvolvimento** | `AI_USAGE.md` por repositório, decisões influenciadas por IA, relatório final. | 1 de 5 itens. | Em andamento |
+| **Métricas de impacto** | Funil da landing; funil dos convites e tempo de recomposição do estoque. | 1 de 3 itens. | Parcial |
+| **Publicação e banca** | S3/CloudFront, OCI, Supabase, documentação final e demonstração. | Versão acessível e apresentação. | Concluído (apresentação em 03/12/2026) |
 
 ## 12. Próximos passos
 
@@ -78,6 +83,8 @@ As tarefas foram organizadas no quadro de tarefas do grupo (Titan Tasks), e os c
 * Exclusão de dados a pedido do titular (LGPD) pelo próprio sistema.
 * Migrar o WhatsApp para a API oficial (WhatsApp Business Platform) antes de uso real em hemocentro.
 * Validar as regras da triagem com a equipe médica de um hemocentro parceiro.
+* Personas, entrevistas e testes de usabilidade com doadores e com a equipe de um hemocentro.
+* Agenda de doações vinda dos convites e funil completo (convite → agendamento → comparecimento).
 
 ## 13. Ferramentas de IA no processo de desenvolvimento
 

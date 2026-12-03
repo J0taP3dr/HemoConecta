@@ -4,7 +4,9 @@ O protótipo foi elaborado no Figma para validar visualmente os principais fluxo
 
 **Protótipo atualizado no Figma:** HemoConecta — Protótipo RT02 ↗
 
-<figure><img src=".gitbook/assets/Captura de tela 2026-10-01 152615.png" alt=""><figcaption></figcaption></figure>
+<figure><img src=".gitbook/assets/Captura de tela 2026-10-01 152615.png" alt="Protótipo do painel no Figma (RT02)"><figcaption><p>Protótipo do painel no Figma (RT02, 01/10/2026). As telas implementadas estão na seção 7.</p></figcaption></figure>
+
+<figure><img src=".gitbook/assets/Captura de tela 2026-09-29 130008.png" alt="Protótipo das telas do doador no Figma (RT02)"><figcaption><p>Protótipo das telas do doador no Figma (RT02, 29/09/2026). Na versão publicada, o perfil com contagem regressiva deu lugar à data estimada no fim da triagem, e a convocação passou a ser feita pelo WhatsApp do hemocentro.</p></figcaption></figure>
 
 O fluxo da interface, desenhado no Figma, concentra-se na jornada do doador.
 

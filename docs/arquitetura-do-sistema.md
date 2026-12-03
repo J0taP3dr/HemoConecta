@@ -20,33 +20,7 @@ O backend usa serviços compartilhados do ecossistema do grupo: o **gateway** `t
 
 ## 2. Diagrama
 
-```
-                    Doador (celular / navegador)                Equipe do hemocentro
-                               │                                         │
-                               ▼                                         ▼
-               ┌──────────────────────────────┐         ┌──────────────────────────────┐
-               │ Landing (React + TS)         │         │ Sistema do hemocentro        │
-               │ S3 + CloudFront              │         │ (React 19 + TS) S3+CloudFront│
-               └──────────────┬───────────────┘         └──────────────┬───────────────┘
-                              │ HTTPS  /public/hemo-conecta/api/v1/…   │ HTTPS  /hemo/… (token do IAM)
-                              ▼                                        ▼
-                      ┌─────────────────────────────────────────────────────────┐
-                      │ Gateway titan-api  (titan.zoryuz.com)  ◄──►  titan-iam  │
-                      └──────────────────────────┬──────────────────────────────┘
-                                                 │ identidade do usuário em cabeçalhos
-                                                 ▼
-                      ┌─────────────────────────────────────────────────────────┐
-                      │ hemo-conecta-backend (Go 1.26 + Gin) — Docker, VPS OCI  │
-                      │  domain → service → infra/http                          │
-                      │  runner de campanhas · envio em lote · assistente       │
-                      └───────┬──────────────────────┬──────────────────┬───────┘
-                              │ pgx                  │ whatsmeow        │ HTTP
-                              ▼                      ▼                  ▼
-                 ┌─────────────────────┐  ┌──────────────────┐  ┌────────────────────┐
-                 │ PostgreSQL Supabase │  │ WhatsApp do      │  │ LLM local (Ollama, │
-                 │ schema hemo_conecta │  │ hemocentro (QR)  │  │ modelo Qwen)       │
-                 └─────────────────────┘  └──────────────────┘  └────────────────────┘
-```
+<figure><img src=".gitbook/assets/arquitetura-publicada.png" alt="Arquitetura do HemoConecta publicada: landing e sistema do hemocentro em S3 + CloudFront, gateway titan-api com titan-iam, backend Go na OCI, PostgreSQL no Supabase, WhatsApp e LLM local"><figcaption><p>Arquitetura publicada (03/12/2026)</p></figcaption></figure>
 
 O diagrama da RT02 (abaixo, na seção 9) mostrava a arquitetura planejada; este é o que está publicado.
 
