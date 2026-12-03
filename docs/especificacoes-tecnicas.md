@@ -62,7 +62,7 @@
 
 **RF17 — Validação e registro via API:** o backend deve validar a solicitação antes de persistir os dados no banco relacional.
 
-**RF18 — Boas-vindas automatizadas (planejado):** quando a integração com o WhatsApp estiver configurada e autorizada, o sistema poderá enviar uma mensagem inicial e solicitar informações complementares.
+**RF18 — Boas-vindas automatizadas:** quando o WhatsApp do hemocentro estiver conectado e a opção estiver ligada, o sistema envia uma mensagem inicial ao novo cadastro e pede a confirmação do número (SIM) ou a saída (SAIR).
 
 ### 4.1 Regras técnicas e critérios de aceite
 
@@ -73,6 +73,40 @@
 * Requisitos de SEO devem ser verificados por meio de títulos e descrições adequados, hierarquia semântica, textos alternativos e experiência móvel.
 * A integração automatizada não deve classificar clinicamente a aptidão para doação.
 
-### 4.2 Estado de implementação
+### 4.2 Estado de implementação (03/12/2026)
 
-Os requisitos acima descrevem o comportamento esperado. Cada item deve ser marcado como implementado somente após evidência no código e teste correspondente. A arquitetura-alvo é React no frontend, Node.js no backend e PostgreSQL via Supabase; a referência anterior a SQLite representa a configuração documentada anteriormente e deve ser reconciliada com o repositório.
+Situação de cada requisito na versão publicada, conferida no código e nos testes dos repositórios.
+
+| Requisito | Situação | Onde está / observação |
+| --- | --- | --- |
+| RF01 Cadastro de usuário | ✅ Implementado | Landing → `POST /api/v1/donors` (upsert pelo telefone, consentimento LGPD anexado) |
+| RF02 Autenticação de operadores | ✅ Implementado | Login no titan-iam pelo gateway; escolha da organização; papéis admin/manager/collaborator |
+| RF03 Perfil do doador | 🟡 Parcial | O doador atualiza o cadastro refazendo a triagem com o mesmo telefone e pode revogar o contato (`#/sair`, SAIR no WhatsApp). Não há área logada do doador |
+| RF04 Visualização do estoque | ✅ Implementado | Painel de estoques no sistema do hemocentro (8 tipos, cores + nome do nível, alertas). Exibição pública na landing: versão futura |
+| RF05 Atualização do estoque | ✅ Implementado | Formulário dos 8 tipos e importação CSV com prévia; histórico append-only |
+| RF06 Histórico de doações | 🟡 Parcial | Tabela `donations` já usada pelo runner; ainda sem tela de registro |
+| RF07 Próxima doação | ✅ Implementado | Data estimada na tela final da triagem e coluna "apto a partir de" na lista de doadores |
+| RF08 Pré-triagem orientativa | ✅ Implementado | Até 17 perguntas com regras do MS/ANVISA, resumo editável antes do envio |
+| RF09 Atendimento pelo WhatsApp | ✅ Implementado | Assistente com IA local, restrito ao contexto do convite; SAIR/PARAR revogam o contato |
+| RF10 Criação de campanhas | ✅ Implementado | Campanha sugerida pelo runner de regras, revisada e aprovada/descartada pela equipe |
+| RF11 Segmentação de doadores | ✅ Implementado | Tipo exato ou compatível, raio em km (CEP ou coordenadas), intervalo 60/90 dias, limite de convites em 30/90 dias, contato permitido |
+| RF12 Envio via WhatsApp | ✅ Implementado | WhatsApp do hemocentro por QR code; envio individual, em lote (8–15 s entre mensagens, com pausa) ou manual pelo link `wa.me` |
+| RF13 IA na redação de mensagens | 🔁 Substituído | A IA foi para o assistente do WhatsApp (RF09). O convite usa um modelo de texto fixo, configurável e revisado pelo grupo |
+| RF14 Confirmação antes de ações importantes | ✅ Implementado | Resumo antes do cadastro, confirmação para aprovar/descartar campanha, desativar hemocentro, envio em lote e "Sair sem salvar?" |
+| RF15 Apresentação do projeto | ✅ Implementado | Landing com boas-vindas, ajuda e "por que perguntamos" |
+| RF16 Manifestação de interesse | ✅ Implementado | Formulário mínimo com autorização de contato |
+| RF17 Validação e registro via API | ✅ Implementado | Validação no front e no back (campos desconhecidos rejeitados, 422 com mensagens em pt-BR) |
+| RF18 Boas-vindas automatizadas | ✅ Implementado | Mensagem de boas-vindas com confirmação SIM/SAIR |
+
+| Requisito não funcional | Como foi atendido |
+| --- | --- |
+| RNF01 Desempenho | API em Go; páginas estáticas em CDN (CloudFront); respostas do assistente entre 0,4 s e 2,7 s nos testes |
+| RNF02 Responsividade | Telas testadas em desktop e celular nos testes E2E (Playwright) |
+| RNF03 Segurança de acesso | Área admin só pelo gateway com token do IAM e organização autorizada; HTTPS; rate limit por IP; CORS por lista |
+| RNF04 Privacidade e LGPD | Consentimento com versão do texto em tabela append-only; IP só como hash; telefone mascarado nas listas; revogação a qualquer momento |
+| RNF05 Acessibilidade | Checklist WCAG 2.2 AA na landing, testes automáticos com axe-core, navegação por teclado e foco visível |
+| RNF06 Consistência visual | Atomic Design (átomos, moléculas, organismos) e a mesma identidade visual na landing e no sistema do hemocentro |
+| RNF07 Disponibilidade da mensageria | WhatsApp desconectado não derruba o sistema: o envio volta "não enviado"/"interrompido" com o motivo e pode ser retomado |
+| RNF08 Manutenibilidade | Camadas separadas, ESLint + TypeScript strict nos fronts, `gofmt`/`go vet` no backend, changelog e AGENTS.md em cada repositório |
+| RNF09 Compatibilidade | Build Vite para navegadores modernos; testes em Chromium |
+| RNF10 Mensagens de erro claras | Erros com causa + ação ("Tentar de novo"), 422 com campo e mensagem em pt-BR |

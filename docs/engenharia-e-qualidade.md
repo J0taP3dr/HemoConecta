@@ -1,69 +1,49 @@
 # Engenharia e Qualidade
 
-7\. Uso de Inteligência Artificial no Projeto
+## 7. Uso de Inteligência Artificial no Projeto
 
 A IA aparece no projeto de duas formas distintas.
 
 **7.1 IA utilizada no processo de desenvolvimento**
 
-Ferramentas de IA podem apoiar o grupo na organização de requisitos, revisão textual, geração de ideias, desenvolvimento de código, validação de fluxos e revisão de interface. Todo conteúdo produzido com apoio de IA deve ser revisado pelo grupo antes de ser incorporado ao projeto.
+O código das três aplicações foi desenvolvido com o **Claude Code** como agente de programação, a partir de pedidos em linguagem natural do grupo (tarefas registradas no quadro do grupo e referenciadas nos commits como "Titan #NNN"). Cada repositório mantém um `AI_USAGE.md` com o histórico de **o que foi pedido, como foi pedido e o que foi entregue** em cada fase, e um `AGENTS.md` com as regras que o agente deve seguir (camadas, testes obrigatórios, idioma pt-BR, sem segredos no Git). Todo resultado foi revisado pelo grupo e só entrou com os testes passando.
 
 **7.2 IA integrada ao produto**
 
-No HemoConecta, a IA poderá apoiar principalmente a **elaboração de mensagens de campanha**, tornando os textos mais claros, objetivos e adequados ao contexto informado pelo operador.
+No HemoConecta, a IA fica no **assistente do WhatsApp**: um modelo de linguagem local (Ollama, modelo Qwen) responde às mensagens dos doadores cadastrados com os dados do convite e recomendações gerais. O prompt impõe limites: até 3 frases, sem orientação médica nem decisão de aptidão, sem inventar dados, recusa pedidos para mudar as regras e identifica a resposta como automática. Se a IA estiver desligada ou fora do ar, o doador recebe uma resposta fixa.
 
-A IA não deve decidir a aptidão clínica de um doador. Informações relacionadas à pré-triagem devem seguir regras previamente estabelecidas e deixar explícito que a avaliação final ocorre no hemocentro.
+A IA **não** é usada para escolher doadores nem para a triagem: essas partes usam regras explícitas, versionadas e testadas, para que qualquer decisão possa ser explicada e auditada.
 
-#### 8. Repositório do Projeto
+## 8. Repositórios do Projeto
 
-**GitHub:** [https://github.com/charlen/hemo-conecta](https://github.com/charlen/hemo-conecta)
+| Repositório | Conteúdo | Visibilidade |
+| --- | --- | --- |
+| [github.com/J0taP3dr/HemoConecta](https://github.com/J0taP3dr/HemoConecta) | Esta documentação (GitBook) | público |
+| [github.com/charlen/hemo-conecta](https://github.com/charlen/hemo-conecta) | Landing do doador (React) | público |
+| github.com/charlen/hemo-conecta-front | Sistema do hemocentro (React) | privado (acesso sob pedido) |
+| github.com/charlen/hemo-conecta-backend | API (Go) | privado (acesso sob pedido) |
 
-O repositório é utilizado para manter o código versionado, registrar a evolução do projeto e concentrar os arquivos relacionados à implementação.
+Cada repositório tem `README.md` (como rodar, variáveis, API), `CHANGELOG.md`, `AGENTS.md` e `AI_USAGE.md`.
 
-#### 9. Configuração de Qualidade de Código
+## 9. Qualidade de código e testes
 
-Foram definidas configurações de lint e formatação para manter consistência no desenvolvimento.
+### 9.1 Padrões automáticos
 
-**ESLint**
+* **Fronts:** TypeScript em modo `strict`, ESLint (configuração flat com `typescript-eslint` e regras de React Hooks) e build que falha com erro de tipo.
+* **Backend:** `gofmt` e `go vet` antes de cada commit; migrações SQL idempotentes.
+* A configuração inicial de ESLint/Prettier desta documentação (`.eslintrc.json` e `.prettierrc` na raiz) foi a base da RT02; os projetos evoluíram para as configurações acima.
 
-```
-{
-  "env": {
-    "browser": true,
-    "es2021": true,
-    "node": true
-  },
-  "extends": [
-    "eslint:recommended"
-  ],
-  "parserOptions": {
-    "ecmaVersion": "latest",
-    "sourceType": "module"
-  },
-  "rules": {
-    "no-unused-vars": "warn",
-    "no-console": "off",
-    "semi": ["error", "always"],
-    "quotes": ["error", "double"]
-  }
-}
-```
+### 9.2 Testes automatizados
 
-**Prettier**
+| Aplicação | Unitários | Integração | E2E (Playwright) |
+| --- | --- | --- | --- |
+| Landing (`hemo-conecta`) | ~127 casos (Vitest): regras da triagem, datas, API, métricas, tour | — | ~44 cenários em desktop e celular, incluindo acessibilidade (axe-core) e heurísticas |
+| Sistema do hemocentro (`hemo-conecta-front`) | ~121 casos (Vitest) | — | ~50 cenários em desktop e celular: login, painel, estoque, CSV, campanhas, convites, WhatsApp, doadores |
+| Backend (`hemo-conecta-backend`) | ~147 funções de teste em Go (domínio, serviços, HTTP) | Postgres real descartável (`scripts/test-integration.sh`) | — |
 
-```
-{
-  "semi": true,
-  "singleQuote": false,
-  "tabWidth": 2,
-  "trailingComma": "es5",
-  "printWidth": 80
-}
-```
+Os testes E2E também geram as capturas de tela usadas na seção de Interface, para que a documentação mostre sempre a versão atual.
 
-Essas configurações ajudam a identificar problemas simples durante o desenvolvimento e mantêm a base de código padronizada entre os integrantes.
-
-#### 10. Diretrizes de Interface — Material Design 3
+## 10. Diretrizes de Interface — Material Design 3
 
 O protótipo utiliza como referência as recomendações do Google Material Design 3.
 
@@ -71,59 +51,41 @@ O protótipo utiliza como referência as recomendações do Google Material Desi
 
 O prompt funciona como referência inicial. As decisões finais de interface são revisadas pelo grupo para manter coerência com os requisitos do projeto e com os princípios de usabilidade definidos.
 
-#### 11. Planejamento de Tarefas
 
-O planejamento foi estruturado para demonstrar a evolução do projeto ao longo das revisões técnicas.
+Na implementação, a cor principal das duas aplicações passou a ser o **azul `#2563eb`**, e o vermelho ficou para indicar o nível crítico de estoque.
 
-| Etapa                             | Atividades principais                                                                                                | Entregável / resultado                 | Situação      |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------- |
-| **RT01 — Escopo e problema**      | Formação do grupo, definição do problema, pesquisa inicial, proposta de solução e Lean Canvas.                       | Escopo inicial e Lean Canvas.          | Concluído     |
-| **RT02 — Requisitos e protótipo** | Revisão do escopo, requisitos funcionais e não funcionais, arquitetura, protótipo Figma, GitHub e padrões de código. | Documentação técnica da RT02.          | Concluído     |
-| **Desenvolvimento inicial**       | Estruturação do frontend, backend, banco, autenticação e componentes principais.                                     | Primeira versão executável.            | Próxima etapa |
-| **Integração de mensageria**      | Integração com Evolution API e testes de envio pelo WhatsApp.                                                        | Fluxo de comunicação funcional.        | Planejado     |
-| **Integração de IA**              | Implementação do apoio à redação de campanhas e validação das restrições de uso.                                     | Recurso de IA integrado.               | Planejado     |
-| **Testes**                        | Testes unitários, validação de requisitos, testes de usabilidade e correções.                                        | Evidências e relatório de testes.      | Planejado     |
-| **RT03 — Consolidação**           | Versão alfa/beta, documentação do uso de IA, avaliação dos princípios de usabilidade e melhorias.                    | Entrega RT03.                          | Planejado     |
-| **Publicação e banca**            | Deploy, documentação final, métricas e preparação da demonstração.                                                   | Versão final acessível e apresentação. | Planejado     |
+## 11. Planejamento e execução
 
-A equipe poderá utilizar o próprio GitHub Projects, Trello, Notion ou outra ferramenta equivalente para detalhar tarefas individuais conforme a implementação avançar.
+| Etapa | Atividades principais | Entregável / resultado | Situação |
+| --- | --- | --- | --- |
+| **RT01 — Escopo e problema** | Formação do grupo, definição do problema, pesquisa inicial, proposta de solução e Lean Canvas. | Escopo inicial e Lean Canvas. | Concluído |
+| **RT02 — Requisitos e protótipo** | Requisitos, arquitetura, protótipo Figma, GitHub e padrões de código. | Documentação técnica da RT02. | Concluído |
+| **Landing e triagem** | Pré-triagem com regras do MS/ANVISA, cadastro com consentimento LGPD, opt-out, acessibilidade WCAG 2.2. | Landing publicada. | Concluído |
+| **Backend e banco** | API em Go, PostgreSQL no Supabase (no lugar do SQLite previsto), hemocentros, estoque, CSV, histórico. | API publicada na OCI. | Concluído |
+| **Sistema do hemocentro** | Login IAM, painel de estoques, hemocentros, estoque, histórico, doadores. | Sistema publicado. | Concluído |
+| **Campanhas** | Runner determinístico, revisão e aprovação, convites. | Campanhas sugeridas e convites. | Concluído |
+| **Integração de mensageria** | WhatsApp por QR code (whatsmeow), envio individual e em lote, boas-vindas, localização pelo CEP. | Fluxo de comunicação funcional. | Concluído |
+| **Integração de IA** | Assistente do WhatsApp com LLM local e regras de segurança. | Recurso de IA integrado. | Concluído |
+| **Testes e usabilidade** | Testes unitários, integração e E2E; auditoria pelas 10 heurísticas de Nielsen; modo apresentação. | Evidências e telas. | Concluído |
+| **Publicação e banca** | Deploy (S3/CloudFront + OCI + Supabase), documentação final, demonstração. | Versão final acessível e apresentação. | Concluído (apresentação em 03/12/2026) |
 
-#### 12. Conclusão da RT02
+As tarefas foram organizadas no quadro de tarefas do grupo (Titan Tasks), e os commits referenciam a tarefa correspondente.
 
-Nesta revisão técnica, o HemoConecta evoluiu de uma proposta conceitual para uma solução com requisitos, arquitetura, interface e processo de desenvolvimento definidos.
+## 12. Próximos passos
 
-A RT02 consolida:
-
-* o escopo revisado do projeto;
-* o Lean Canvas atualizado;
-* requisitos funcionais e não funcionais;
-* arquitetura com frontend, backend, banco de dados, mensageria e IA;
-* protótipo no Figma;
-* aplicação rastreável de princípios de usabilidade;
-* repositório GitHub;
-* configurações de qualidade de código;
-* planejamento das próximas etapas.
-
-Com essa base, a próxima fase será concentrada na implementação, integração dos módulos e realização dos primeiros testes, mantendo como princípio central que a tecnologia deve reduzir a distância entre a intenção de doar e a doação efetiva, sem substituir a avaliação profissional realizada pelos serviços de hemoterapia.
-
-***
-
-## 12. Stack técnica e separação de projetos
-
-| Área           | Tecnologia ou ferramenta | Uso previsto                                                                        |
-| -------------- | ------------------------ | ----------------------------------------------------------------------------------- |
-| Frontend       | React                    | Construção da Landing Page e das telas da aplicação com componentes reutilizáveis.  |
-| Backend        | Node.js                  | API, validações e regras de negócio, separado do frontend.                          |
-| Banco de dados | PostgreSQL via Supabase  | Banco relacional para o MVP de demonstração, sujeito aos limites do plano gratuito. |
-| Mensageria     | WhatsApp / Evolution API | Automação de mensagens, quando configurada e autorizada.                            |
-| Versionamento  | Git e GitHub             | Histórico de código, colaboração e revisão.                                         |
-| Design         | Figma                    | Prototipação e referência de interface.                                             |
-
-A documentação anterior mencionava SQLite. A direção atual é PostgreSQL via Supabase; a mudança deve ser considerada concluída somente depois de confirmar a configuração no código, aplicar a migração e executar testes de persistência. Frontend e backend devem permanecer separados e comunicar-se pela API, sem expor credenciais privilegiadas no navegador.
+* Exibir o estoque na landing (termômetro público).
+* Tela para registrar doações e alimentar o histórico do doador.
+* Exclusão de dados a pedido do titular (LGPD) pelo próprio sistema.
+* Migrar o WhatsApp para a API oficial (WhatsApp Business Platform) antes de uso real em hemocentro.
+* Validar as regras da triagem com a equipe médica de um hemocentro parceiro.
 
 ## 13. Ferramentas de IA no processo de desenvolvimento
 
-As ferramentas de IA utilizadas para pesquisar e desenvolver o projeto são distintas das funcionalidades de IA que eventualmente poderão existir dentro do HemoConecta.
+As ferramentas de IA usadas para pesquisar e desenvolver o projeto são distintas da IA que existe dentro do HemoConecta.
+
+### 13.0 Agente de programação principal — Claude Code
+
+Usado em todo o desenvolvimento das três aplicações, conforme a seção 7.1. O histórico detalhado está no `AI_USAGE.md` de cada repositório.
 
 ### 13.1 Pesquisa e planejamento — Google AI Mode
 
@@ -141,15 +103,15 @@ Antes de adotá-lo como configuração validada, realizar um teste real de carre
 
 ### 13.4 IA integrada ao produto versus IA de desenvolvimento
 
-Google AI Mode, Cline e o modelo local são ferramentas de apoio ao trabalho do grupo. São diferentes de qualquer serviço de IA que venha a ser integrado à aplicação para auxiliar na redação de campanhas. Nenhuma dessas ferramentas deve decidir se uma pessoa está apta a doar sangue; a avaliação final pertence aos profissionais do hemocentro.
+Claude Code, Google AI Mode, Cline e o modelo local são ferramentas de apoio ao trabalho do grupo. A IA dentro do produto é apenas o assistente do WhatsApp (seção 7.2). Nenhuma delas decide se uma pessoa está apta a doar sangue; a avaliação final pertence aos profissionais do hemocentro.
 
 ## 14. Checklist de validação técnica
 
-* [ ] Confirmar a separação dos projetos React e Node.js no repositório.
-* [ ] Confirmar se a migração de SQLite para PostgreSQL/Supabase foi implementada e testada.
-* [ ] Validar formulários no cliente e no servidor.
-* [ ] Proteger credenciais por variáveis de ambiente e impedir sua inclusão no Git.
-* [ ] Testar os principais fluxos em telas móveis e desktop.
-* [ ] Validar mensagens de erro, carregamento e sucesso.
-* [ ] Testar a integração de WhatsApp apenas quando houver configuração e autorização adequadas.
-* [ ] Revisar manualmente código e conteúdo produzidos com apoio de IA.
+* [x] Projetos React (landing e sistema do hemocentro) e backend separados, comunicando-se só pela API.
+* [x] PostgreSQL/Supabase adotado no lugar do SQLite e coberto por testes de integração.
+* [x] Formulários validados no cliente e no servidor.
+* [x] Credenciais em variáveis de ambiente, fora do Git e do navegador.
+* [x] Fluxos principais testados em celular e desktop (Playwright).
+* [x] Mensagens de erro, carregamento e sucesso validadas.
+* [x] Integração com WhatsApp testada com conexão real e autorização de contato do doador.
+* [x] Código e conteúdo produzidos com apoio de IA revisados e cobertos por testes.

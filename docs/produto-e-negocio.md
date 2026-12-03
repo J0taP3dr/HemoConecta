@@ -65,18 +65,48 @@ A Landing Page deve apresentar o HemoConecta com clareza antes de solicitar info
 * Garantir carregamento rápido, boa experiência em dispositivos móveis e conteúdo acessível.
 * Evitar promessas de posicionamento: SEO melhora a possibilidade de descoberta orgânica, mas não garante classificação nos buscadores.
 
-### 3.2 Cadastro de interesse e boas-vindas
+### 3.2 Cadastro de interesse e boas-vindas (implementado)
 
-1. A pessoa lê as informações da Landing Page e preenche o formulário de interesse.
-2. O frontend React envia a solicitação à API do backend Node.js.
-3. A API valida os campos e registra os dados necessários no banco relacional PostgreSQL.
-4. Quando o provedor de WhatsApp estiver configurado e houver base legal e consentimento adequados, um bot poderá enviar uma mensagem de boas-vindas e solicitar informações adicionais.
-5. O sistema confirma o recebimento e informa os próximos passos.
+1. A pessoa lê a Landing Page e responde à pré-triagem orientativa (até 17 perguntas, uma por vez).
+2. Se não houver impedimento definitivo, preenche o cadastro: nome, telefone, cidade/CEP, tipo sanguíneo (opcional) e a **autorização de contato pelo WhatsApp** (consentimento LGPD, obrigatório e com versão do texto).
+3. O frontend React envia o cadastro à API do backend em **Go**, pela rota pública do gateway Titan.
+4. A API valida os campos (de novo, no servidor), grava o doador e anexa o registro de consentimento no **PostgreSQL (Supabase)**. O IP nunca é gravado: só um hash com sal.
+5. Se o WhatsApp do hemocentro estiver conectado e a opção estiver ligada, o doador recebe uma **mensagem de boas-vindas** pedindo para salvar o número e confirmar com SIM (ou SAIR para não receber mais mensagens).
+6. A tela final confirma o cadastro e mostra a data estimada a partir da qual a pessoa poderá doar.
 
-O bot não deve solicitar dados excessivos, declarar aptidão clínica nem substituir a triagem do hemocentro. A automação é uma funcionalidade planejada e só deve ser considerada concluída após implementação e testes.
+O bot não pede dados além do necessário, não declara aptidão clínica e não substitui a triagem do hemocentro. A qualquer momento o doador pode revogar o contato pela página `#/sair` da landing ou respondendo SAIR no WhatsApp.
 
-## 4. Direção técnica do MVP
+### 3.3 Operação do hemocentro (implementado)
 
-A direção técnica atual prevê frontend em React, backend em Node.js e banco de dados relacional PostgreSQL hospedado no Supabase, usando o plano gratuito para a demonstração e respeitando seus limites. Essa decisão atualiza a proposta técnica anterior que citava SQLite; a migração precisa ser verificada no repositório antes de ser marcada como concluída.
+A equipe do hemocentro usa um sistema próprio, com login:
 
-O frontend e o backend permanecem como projetos separados, comunicando-se por API. Essa separação permite reutilizar componentes de interface e evoluir cada camada de forma independente.
+1. **Painel de estoques**: nível de cada tipo sanguíneo (crítico, baixo, adequado, alto) por hemocentro, com alertas.
+2. **Atualização do estoque** por formulário ou importação de planilha CSV (com prévia e validação linha a linha); todo o histórico fica registrado.
+3. **Campanha sugerida**: para um tipo em falta, um runner de **regras determinísticas** (sem IA) monta a lista ranqueada de doadores: tipo exato ou compatível, distância até o hemocentro, intervalo mínimo desde a última doação e limite de convites recentes. Cada sugestão vem com a explicação.
+4. **Revisão humana**: a equipe retira quem quiser e aprova (ou descarta, com motivo). Só a aprovação cria os convites.
+5. **Convites pelo WhatsApp**: o WhatsApp do hemocentro é conectado por QR code (como no WhatsApp Web). Os convites saem um a um ou em lote, com intervalo aleatório entre as mensagens e botão de pausa. Também é possível enviar manualmente pelo link `wa.me`.
+6. **Assistente**: as respostas dos doadores são atendidas por um assistente com IA local, restrito a dúvidas sobre o convite (hemocentro, endereço, horários, tipo em falta) e recomendações gerais para o dia da doação.
+7. **Métricas**: funil de conversão da landing (visitas, triagens iniciadas, cadastros enviados e concluídos, saídas) e convites enviados, sem dados pessoais.
+
+## 4. Direção técnica adotada
+
+A versão publicada usa:
+
+| Camada | Escolha | Observação |
+| --- | --- | --- |
+| Landing do doador | React + TypeScript + Tailwind (Vite) | Atomic Design, publicada em S3 + CloudFront |
+| Sistema do hemocentro | React 19 + TypeScript + Tailwind + React Router | publicado em S3 + CloudFront |
+| Backend | **Go 1.26 + Gin** | API REST em camadas (domain → service → infra/http), contêiner Docker em VPS na nuvem (OCI) |
+| Banco de dados | **PostgreSQL no Supabase** | schema próprio `hemo_conecta`, migrações SQL versionadas |
+| Login da equipe | titan-iam (serviço de identidade do grupo) | o gateway valida o token e repassa a identidade ao backend |
+| Mensageria | WhatsApp Web via biblioteca `whatsmeow` (Go) | conectado por QR code; sessão salva no Postgres |
+| IA no produto | LLM local (Ollama, modelo Qwen) | só no assistente do WhatsApp; nunca decide aptidão |
+
+**Mudanças em relação ao planejado na RT02:**
+
+* o backend saiu de **Node.js** para **Go**, pela tipagem forte, binário único em contêiner pequeno e pelo padrão já usado nos outros serviços do grupo;
+* o banco previsto em **SQLite** foi substituído por **PostgreSQL**, usado desde a primeira versão do backend e hoje hospedado no **Supabase**;
+* a mensageria saiu da **Evolution API** para a biblioteca **whatsmeow**, integrada direto no backend, sem um serviço extra para manter;
+* a IA saiu da redação de campanhas para o **assistente do WhatsApp**: o texto do convite é um modelo fixo, revisado pelo grupo, e a seleção de doadores é por regras auditáveis.
+
+Frontend e backend continuam como projetos separados, comunicando-se só pela API.

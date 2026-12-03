@@ -1,76 +1,149 @@
 ---
 description: >-
   Arquitetura técnica, responsabilidades dos módulos e fluxo de dados do
-  HemoConecta.
+  HemoConecta, como está publicado.
 ---
 
 # Arquitetura do Sistema
 
 ## 1. Visão geral
 
-O HemoConecta é planejado como uma aplicação web responsiva organizada em camadas. A arquitetura separa a interface, as regras de negócio, a persistência de dados e as integrações externas, facilitando manutenção, testes e evolução do projeto.
+O HemoConecta está em produção e é formado por três aplicações separadas, que conversam só por API:
 
-> **Estado da arquitetura:** React no frontend, Node.js no backend e PostgreSQL hospedado no Supabase representam a direção técnica definida para o MVP de demonstração. A documentação anterior mencionava SQLite; essa configuração deve ser tratada como versão anterior até que a migração para PostgreSQL esteja concluída e validada no repositório.
+| Aplicação | Repositório | Público | Endereço |
+| --- | --- | --- | --- |
+| **Landing do doador** | `hemo-conecta` | qualquer pessoa | [hemo-conecta.zoryuz.com](https://hemo-conecta.zoryuz.com) |
+| **Sistema do hemocentro** | `hemo-conecta-front` | equipe do hemocentro (login) | [hemo-admin.zoryuz.com](https://hemo-admin.zoryuz.com) |
+| **Backend (API)** | `hemo-conecta-backend` | as duas aplicações acima | `titan.zoryuz.com` (gateway) |
 
-## 2. Tecnologias e responsabilidades
+O backend usa serviços compartilhados do ecossistema do grupo: o **gateway** `titan-api` (porta de entrada única, HTTPS, CORS e validação de login) e o **titan-iam** (usuários, organizações e papéis).
 
-| Camada         | Tecnologia definida                                  | Responsabilidade                                                                          |
-| -------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Frontend       | React, HTML e CSS                                    | Interface do doador e painel operacional, com componentes reutilizáveis.                  |
-| Backend        | Node.js e API REST                                   | Regras de negócio, validação, autenticação e coordenação dos serviços.                    |
-| Banco de dados | PostgreSQL via Supabase                              | Persistência relacional para usuários, estoque, campanhas e registros necessários ao MVP. |
-| Mensageria     | Integração com WhatsApp, planejada via Evolution API | Envio e acompanhamento de mensagens, conforme configuração e autorização disponíveis.     |
-| IA no produto  | Serviço de IA via API, se habilitado                 | Apoio opcional à redação de campanhas; não toma decisões clínicas.                        |
-| Prototipação   | Figma                                                | Referência visual para os fluxos e componentes da interface.                              |
+## 2. Diagrama
 
-## 3. Frontend React
+```
+                    Doador (celular / navegador)                Equipe do hemocentro
+                               │                                         │
+                               ▼                                         ▼
+               ┌──────────────────────────────┐         ┌──────────────────────────────┐
+               │ Landing (React + TS)         │         │ Sistema do hemocentro        │
+               │ S3 + CloudFront              │         │ (React 19 + TS) S3+CloudFront│
+               └──────────────┬───────────────┘         └──────────────┬───────────────┘
+                              │ HTTPS  /public/hemo-conecta/api/v1/…   │ HTTPS  /hemo/… (token do IAM)
+                              ▼                                        ▼
+                      ┌─────────────────────────────────────────────────────────┐
+                      │ Gateway titan-api  (titan.zoryuz.com)  ◄──►  titan-iam  │
+                      └──────────────────────────┬──────────────────────────────┘
+                                                 │ identidade do usuário em cabeçalhos
+                                                 ▼
+                      ┌─────────────────────────────────────────────────────────┐
+                      │ hemo-conecta-backend (Go 1.26 + Gin) — Docker, VPS OCI  │
+                      │  domain → service → infra/http                          │
+                      │  runner de campanhas · envio em lote · assistente       │
+                      └───────┬──────────────────────┬──────────────────┬───────┘
+                              │ pgx                  │ whatsmeow        │ HTTP
+                              ▼                      ▼                  ▼
+                 ┌─────────────────────┐  ┌──────────────────┐  ┌────────────────────┐
+                 │ PostgreSQL Supabase │  │ WhatsApp do      │  │ LLM local (Ollama, │
+                 │ schema hemo_conecta │  │ hemocentro (QR)  │  │ modelo Qwen)       │
+                 └─────────────────────┘  └──────────────────┘  └────────────────────┘
+```
 
-O frontend será estruturado como um projeto React independente do backend. A interface deve ser composta por componentes reutilizáveis — como cabeçalho, navegação, cartões de estoque, campos de formulário, alertas, botões e indicadores de estado — para manter consistência visual e reduzir duplicação.
+O diagrama da RT02 (abaixo, na seção 9) mostrava a arquitetura planejada; este é o que está publicado.
 
-A Landing Page terá papel central na apresentação do projeto: explicar a finalidade do HemoConecta, mostrar como funciona, orientar o visitante e direcioná-lo à ação de cadastro ou manifestação de interesse. A estrutura de conteúdo, os títulos, as descrições e os textos devem considerar boas práticas de SEO para facilitar a descoberta orgânica, sem prometer posicionamento garantido nos mecanismos de busca.
+## 3. Tecnologias e responsabilidades
 
-## 4. Backend Node.js e API
+| Camada | Tecnologia | Responsabilidade |
+| --- | --- | --- |
+| Landing | React, TypeScript strict, Tailwind 4, Vite | Pré-triagem, cadastro com consentimento, opt-out, ajuda, modo apresentação |
+| Sistema do hemocentro | React 19, TypeScript strict, Tailwind 4, React Router 7, Vite | Painel de estoques, hemocentros, estoque/CSV/histórico, campanhas, convites, doadores, WhatsApp, ajuda |
+| Gateway e login | titan-api + titan-iam | HTTPS, CORS, login, organização e papel do usuário |
+| Backend | Go 1.26, Gin, pgx | Regras de negócio, validação, runner de campanhas, envio de convites, assistente |
+| Banco de dados | PostgreSQL no Supabase (schema `hemo_conecta`) | Persistência relacional; 8 migrações SQL versionadas e idempotentes |
+| Mensageria | WhatsApp Web via `whatsmeow` | Conexão por QR code, envio de convites, boas-vindas e recebimento de respostas |
+| IA no produto | Ollama com modelo Qwen (local) | Só o assistente do WhatsApp; nunca decide aptidão |
+| Hospedagem | AWS S3 + CloudFront (fronts), VPS Oracle Cloud (backend) | Publicação via GitHub Actions (fronts) e `make publish-oci` (backend) |
+| Prototipação | Figma | Referência visual dos fluxos |
 
-O backend em Node.js permanece separado do frontend. A API REST será responsável por validar entradas, aplicar regras de negócio, controlar permissões, acessar o banco de dados e coordenar integrações. O frontend não deve conectar-se diretamente ao banco usando credenciais privilegiadas.
+## 4. Landing do doador
 
-### Fluxo de interesse e contato
+Fluxo: **Boas-vindas → Pré-triagem → Resultado/Cadastro**, com `#/sair` para revogar o contato e `#/ajuda`.
 
-1. A pessoa acessa a Landing Page e entende a proposta do HemoConecta.
-2. Preenche o formulário com os dados estritamente necessários e envia seu interesse.
-3. O frontend encaminha os dados à API Node.js por uma conexão segura.
-4. O backend valida e registra a solicitação no banco, respeitando as regras de privacidade.
-5. Quando a integração de mensageria estiver configurada e houver consentimento adequado, o sistema pode iniciar um contato de boas-vindas pelo bot e solicitar informações adicionais.
-6. O sistema apresenta confirmação ou mensagem de erro, sem expor dados pessoais desnecessários.
+* As regras da triagem ficam em `src/domain/eligibility` (funções puras com testes), com a fonte de cada regra (Portaria de Consolidação MS nº 5/2017, orientação do Ministério da Saúde e notas da ANVISA).
+* Impedimento definitivo encerra a triagem com orientação; impedimento temporário calcula a data a partir da qual a pessoa poderá doar.
+* Antes de enviar, a pessoa vê o resumo das respostas e pode alterar qualquer uma.
+* A landing envia ao backend só o resumo da triagem (sexo, idade, se já doou, prazos de espera), nunca a condição de saúde em si.
+* Métricas de conversão anônimas (visitas, início da triagem, cadastros) por `POST /api/v1/metrics/events`.
 
-O fluxo automatizado deve ser implementado apenas quando a API, o provedor de mensagens, os modelos de mensagem e as autorizações aplicáveis estiverem configurados. A documentação descreve o comportamento planejado; não significa que a integração já esteja implementada.
+## 5. Backend (API REST em Go)
 
-## 5. Banco de dados relacional: PostgreSQL + Supabase
+Organizado em camadas: `internal/domain` (regras puras), `internal/service` (casos de uso), `internal/infra/postgres` (repositórios) e `internal/http` (rotas, middlewares). Principais rotas:
 
-Para o MVP de demonstração, a direção escolhida é PostgreSQL utilizando o plano gratuito do Supabase, sujeito aos limites e condições vigentes do serviço. O modelo relacional deve organizar entidades como usuários, perfis de doadores, registros de estoque, campanhas e eventos de contato, definindo chaves, relacionamentos e restrições de integridade.
+| Grupo | Rotas | Acesso |
+| --- | --- | --- |
+| Doadores | `POST /donors`, `POST /donors/opt-out` | público, 10 req/min por IP |
+| Hemocentros | `GET /hemocentros` | público |
+| Métricas | `POST /metrics/events` | público, sem dados pessoais |
+| Hemocentros e estoque | CRUD, `PUT …/estoque`, `POST …/estoque/importar` (CSV), `GET …/estoque/historico` | equipe |
+| Campanhas | `POST /campanhas/sugerir`, `GET /campanhas`, `POST …/aprovar`, `POST …/descartar` | equipe |
+| Convites | `GET …/convites`, `POST /convites/{id}/enviar`, `POST …/enviar-todos`, pausar e progresso | equipe |
+| Doadores (equipe) | `GET /doadores` (telefone mascarado), `POST /doadores/{id}/pedir-cep` | equipe |
+| WhatsApp | status, conectar (QR), desconectar, configurações do assistente | equipe (conectar: só admin) |
+| Saúde | `/healthz`, `/readyz` | público |
 
-A migração de SQLite para PostgreSQL precisa ser confirmada no código e testada antes de ser descrita como concluída. Segredos, chaves administrativas e credenciais de banco não devem ser expostos no frontend nem enviados ao repositório.
+### 5.1 Runner de campanhas (sem IA)
 
-## 6. Fluxo principal da aplicação
+Dado um hemocentro com tipos em nível **crítico** ou **baixo**, o runner avalia os doadores e devolve uma lista ranqueada, com a explicação de cada sugestão. As regras são funções puras com versão (`campanhas-v1`) gravada em cada campanha: a mesma entrada gera a mesma saída.
 
-1. O usuário interage com o frontend React.
-2. O frontend envia uma solicitação à API REST Node.js.
-3. O backend autentica e valida a operação, quando aplicável.
-4. O backend consulta ou atualiza o PostgreSQL.
-5. Quando necessário e autorizado, o backend aciona a integração de mensageria.
-6. O resultado retorna ao frontend para exibição de feedback.
+* **Compatibilidade sanguínea** (tipo exato antes de compatível; O- por último, por ser o doador universal).
+* **Distância** até o hemocentro (coordenadas do doador ou do município pelo CEP), raio padrão 30 km.
+* **Intervalo mínimo** desde a última doação: 60 dias (homens) / 90 dias (mulheres), máximo de 4 / 3 doações em 12 meses.
+* **Limite de convites**: no máximo 1 a cada 30 dias e 2 em 90 dias por doador.
+* **Contato permitido**: quem revogou nunca entra.
+
+A equipe revisa, retira doadores se quiser e **aprova** (cria os convites) ou **descarta** (motivo obrigatório).
+
+### 5.2 WhatsApp e assistente
+
+* O WhatsApp do hemocentro é conectado lendo um QR code na tela "WhatsApp" (como o WhatsApp Web). A sessão fica no Postgres e reconecta sozinha.
+* **Envio em lote**: o servidor envia os convites pendentes em ordem de prioridade, com intervalo aleatório (8–15 s) entre mensagens, mostrando o progresso e com botão de pausa. Se o WhatsApp cair, o lote fica "interrompido" e retoma de onde parou.
+* **Assistente**: responde só a doadores cadastrados que permitem contato, usando o contexto do último convite. Regras: no máximo 3 frases, sem orientação médica nem decisão de aptidão (encaminha à triagem), sem inventar dados, ignora pedidos para mudar as regras, até 8 respostas por hora por número, e toda resposta termina com "(resposta automática do Hemo Conecta)". As palavras SAIR / PARAR revogam o contato sem passar pela IA.
+* As configurações (IA ligada, modelo, ritmo do lote, boas-vindas) ficam no banco e são alteradas na tela do sistema, sem novo deploy.
+
+## 6. Banco de dados (PostgreSQL no Supabase)
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `donors` | cadastro (telefone único em E.164), resumo da triagem, tipo sanguíneo, CEP e coordenadas, contato permitido, confirmação do WhatsApp |
+| `consents` | **append-only**: concessão e revogação do contato, versão do texto, hash do IP |
+| `hemocentros` | cadastro, endereço, coordenadas, horários; exclusão lógica |
+| `stock_levels` / `stock_history` | nível atual por tipo e histórico **append-only** (formulário ou CSV) |
+| `donations` | histórico de doações (lido pelo runner) |
+| `campaigns`, `campaign_suggestions`, `campaign_decisions`, `campaign_suggestion_exclusions` | rodadas do runner, lista ranqueada, decisão e retiradas (**append-only**) |
+| `invitations` / `invitation_events` | convites criados na aprovação e cada mudança de situação (**append-only**) |
+| `metric_daily_counts` | só contadores diários do funil |
+| `cep_ranges`, `cep_base`, `donor_cep_requests` | base de CEP (6.067 faixas, 27 UFs) e pedidos de CEP pelo WhatsApp |
+| `app_settings` | configurações do assistente e do envio |
+| `whatsmeow_*` | sessão do WhatsApp |
+
+As tabelas de auditoria são protegidas por gatilho (trigger) que bloqueia `UPDATE`, `DELETE` e `TRUNCATE`. As migrações (`001` a `008`) são aplicadas por um migrator separado antes de cada publicação.
 
 ## 7. Segurança, privacidade e limites clínicos
 
-* Aplicar autenticação e autorização nas áreas administrativas.
-* Validar dados no frontend para usabilidade e novamente no backend para segurança.
-* Utilizar HTTPS em ambientes publicados e proteger segredos por variáveis de ambiente.
-* Coletar apenas os dados necessários, explicar a finalidade do tratamento e observar a LGPD.
-* Registrar erros operacionais sem incluir dados pessoais desnecessários nos logs.
-* Tratar a pré-triagem como orientação informativa: ela não confirma aptidão para doação.
-* A decisão clínica definitiva permanece com os profissionais do hemocentro.
+* Área administrativa só pelo gateway, com token do titan-iam e organização autorizada (`HEMO_ORG_ID`); ações sensíveis (conectar WhatsApp, link de apresentação) exigem papel **admin**.
+* Validação no frontend (usabilidade) e no backend (segurança); campos desconhecidos são rejeitados; corpo limitado a 16 KB (CSV: 64 KB).
+* Rate limit por IP, honeypot no formulário, CORS por lista de origens, HTTPS em tudo.
+* Segredos só em variáveis de ambiente, fora do Git e fora do navegador.
+* IP nunca gravado (só hash com sal); telefone completo só aparece na tela de convites da campanha aprovada.
+* A pré-triagem e o assistente são **orientativos**: a decisão clínica é sempre do profissional do hemocentro.
 
-## 8. Diagrama de arquitetura
+**Riscos conhecidos (aceitos nesta fase):** quem souber o telefone de outra pessoa pode sobrescrever o cadastro dela (mitigação: confirmação SIM pelo WhatsApp); a exclusão de dados a pedido do titular ainda é um procedimento manual. O WhatsApp é conectado pelo protocolo do WhatsApp Web (não pela API oficial da Meta), adequado para a demonstração; em produção real o caminho é a WhatsApp Business Platform.
 
-<figure><img src=".gitbook/assets/WhatsApp Image 2026-10-29 at 16.37.02.jpeg" alt=""><figcaption></figcaption></figure>
+## 8. Publicação (deploy)
 
-O diagrama deve ser atualizado quando a implementação final de frontend, backend, banco de dados ou mensageria divergir desta arquitetura planejada.
+* **Fronts**: GitHub Actions (`deploy.yml`) gera o build e publica no S3, com CloudFront na frente.
+* **Backend**: a esteira de deploy do grupo (titan-pipelines) publica a imagem Docker na VPS da Oracle Cloud a cada push na `main` (`docker-compose.oci.yaml`, `make publish-oci`): primeiro o migrator, depois a API.
+* **Banco**: Supabase (PostgreSQL gerenciado), um schema por sistema do grupo.
+
+## 9. Diagrama da RT02 (planejado)
+
+<figure><img src=".gitbook/assets/WhatsApp Image 2026-10-29 at 16.37.02.jpeg" alt="Diagrama de arquitetura planejado na RT02"><figcaption><p>Arquitetura planejada na RT02. As diferenças para a versão publicada estão em Produto e Negócio, seção 4.</p></figcaption></figure>

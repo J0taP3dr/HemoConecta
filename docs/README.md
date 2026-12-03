@@ -16,7 +16,17 @@ description: Documentação Oficial do Projeto
   * Nome: João Pedro Cassiano dos Santos | RA: 324127678 | E-mail: jpcassianodossantos@gmail.com
   * Nome: Wender Pereira de Azevedo | RA: 326216641 | E-mail: 326216641@Ulife.com
 * **Ferramenta de Prototipação Escolhida:** Figma (Design System, Wireframes e Mockup)
-* **Ferramentas de IA para o Ciclo de Desenvolvimento:** Claude (Desenvolvimento completo de frontend e backend, validações e estruturação da triagem)
+* **Ferramentas de IA para o Ciclo de Desenvolvimento:** Claude / Claude Code (desenvolvimento de frontend e backend, testes, validações e estruturação da triagem), com o histórico registrado no `AI_USAGE.md` de cada repositório.
+
+{% hint style="success" %}
+**Situação em 03/12/2026: o HemoConecta está publicado e funcionando.**
+
+* Landing do doador (triagem + cadastro): [hemo-conecta.zoryuz.com](https://hemo-conecta.zoryuz.com)
+* Sistema da equipe do hemocentro (painel, campanhas, convites, WhatsApp): [hemo-admin.zoryuz.com](https://hemo-admin.zoryuz.com) (login obrigatório)
+* API: backend em Go atrás do gateway `titan.zoryuz.com`, banco PostgreSQL no Supabase
+
+Detalhes de cada parte em [Arquitetura do Sistema](arquitetura-do-sistema.md) e o roteiro da apresentação em [Demonstração](demonstracao.md).
+{% endhint %}
 
 #### I — Proposta do Projeto
 
@@ -52,18 +62,19 @@ O propósito fundamental da ferramenta é combater as recorrentes crises de desa
 
 A aplicação **HemoConecta** aborda essas dores por meio de módulos integrados:
 
-* **Termômetro de Sangue Digital:** Painel público com indicadores visuais de estoque por tipo sanguíneo (A+, O-, etc.) nos hemocentros da região.
-* **Perfil e Linha do Tempo do Doador:** Registro histórico das coletas realizadas e cronômetro regressivo indicando a data exata da próxima aptidão.
-* **Pré-Triagem:** Módulo interativo alimentado por modelo de linguagem e regras médicas para tirar dúvidas instantâneas sobre requisitos de doação de forma confidencial.
-* **Disparo de Convocação Contextualizada:** Gatilhos automáticos para envio de convocações amigáveis via WhatsApp para os usuários aptos daquele grupo sanguíneo deficitário.
+* **Termômetro de Sangue Digital:** Painel de estoques com indicadores visuais por tipo sanguíneo (A+, O-, etc.) em cada hemocentro, alertas por gravidade (crítico / baixo) e atalho para sugerir uma campanha. Nesta versão o painel fica no sistema da equipe do hemocentro; a exibição pública dos estoques na landing ficou para uma próxima versão.
+* **Próxima doação do doador:** Ao fim da triagem, a landing calcula a data estimada em que a pessoa poderá doar (intervalo de 60/90 dias, prazos de tatuagem, cirurgia, gestação etc.) e a grava no cadastro, sempre lembrando que a confirmação é feita no hemocentro. O histórico completo de coletas já tem tabela no banco, mas ainda não tem tela de registro.
+* **Pré-Triagem:** Questionário interativo com até 17 perguntas (algumas só aparecem conforme a resposta anterior) baseadas em regras explícitas do Ministério da Saúde (Portaria de Consolidação nº 5/2017) e notas da ANVISA. As regras são determinísticas, sem IA, e o resultado é só orientativo.
+* **Assistente no WhatsApp:** Um modelo de linguagem local (Ollama) responde às mensagens dos doadores cadastrados com dados do convite (endereço, horários, tipo em falta) e recomendações gerais, sem avaliar saúde nem decidir aptidão.
+* **Disparo de Convocação Contextualizada:** Um runner de regras sugere os doadores aptos, compatíveis e próximos para o tipo em falta; a equipe revisa e aprova a campanha, e os convites saem pelo WhatsApp do hemocentro (um a um ou em lote, com ritmo seguro e pausa).
 
 **3. Justificativa da Arquitetura (Aplicação Web Responsiva / PWA)**
 
 Optamos pelo desenvolvimento de uma **Aplicação Web Responsiva** pelos seguintes fundamentos técnicos e de experiência do usuário:
 
 * **Redução da Barreira de Acesso:** Exigir o download e a instalação de um aplicativo nativo em lojas (Play Store / App Store) geraria alta taxa de rejeição em usuários eventuais. A Web permite acesso imediato via link direto compartilhado por mensagem ou leitura de QR Code em pontos de coleta.
-* **Multiplataforma e Custo-Benefício:** Uma única base de código em HTML5, CSS3 e JavaScript/React atende computadores, tablets e smartphones com total fidelidade e agilidade na manutenção.
-* **Recursos de Hardware e APIs Web:** Uso da _Geolocation API_ do navegador para sugerir o hemocentro mais próximo e geração simplificada de lembretes na agenda digital do usuário.
+* **Multiplataforma e Custo-Benefício:** React com TypeScript e Tailwind atende computadores, tablets e smartphones com uma única base de código por aplicação; as páginas são estáticas, publicadas em S3 + CloudFront.
+* **Localização sem rastrear o usuário:** Em vez da _Geolocation API_ do navegador, a localização do doador vem do CEP informado (base de faixas de CEP dos Correios/IBGE com coordenadas do município). Isso basta para calcular a distância até o hemocentro na sugestão de campanhas e evita pedir permissão de localização.
 
 **4. Mapeamento de Fontes de Pesquisa e Referências Bibliográficas**
 
